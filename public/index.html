@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Records System</title>
+</head>
+<body>
+
+<h1>Student Records</h1>
+
+<button onclick="loadStudents()">Load Students</button>
+<button onclick="getRandom()">Random Student</button>
+<button onclick="getStats()">Show Stats</button>
+
+<br><br>
+
+<input id="search" placeholder="Search name..." />
+<button onclick="searchStudent()">Search</button>
+
+<ul id="list"></ul>
+
+<hr>
+
+<h2>Add / Update Student</h2>
+<input id="id" placeholder="ID (for update only)" />
+<input id="name" placeholder="Name" />
+<input id="yearLevel" placeholder="Year Level" />
+
+<button onclick="addStudent()">Add</button>
+<button onclick="updateStudent()">Update</button>
+
+<script>
+const API = "/api/students";
+
+
+async function loadStudents() {
+  const res = await fetch(API);
+  const data = await res.json();
+  display(data);
+}
+
+
+function display(data) {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach(s => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <b>${s.name}</b> (Year ${s.yearLevel})
+      <button onclick="deleteStudent(${s.id})">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+
+async function addStudent() {
+  const name = document.getElementById("name").value;
+  const yearLevel = document.getElementById("yearLevel").value;
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, yearLevel })
+  });
+
+  loadStudents();
+}
+
+
+async function updateStudent() {
+  const id = document.getElementById("id").value;
+  const name = document.getElementById("name").value;
+  const yearLevel = document.getElementById("yearLevel").value;
+
+  await fetch(`${API}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, yearLevel })
+  });
+
+  loadStudents();
+}
+
+
+async function deleteStudent(id) {
+  await fetch(`${API}/${id}`, { method: "DELETE" });
+  loadStudents();
+}
+
+
+async function searchStudent() {
+  const name = document.getElementById("search").value;
+  const res = await fetch(`${API}/search?name=${name}`);
+  const data = await res.json();
+  display(data);
+}
+
+
+async function getRandom() {
+  const res = await fetch(`${API}/random`);
+  const data = await res.json();
+  display([data]);
+}
+
+
+async function getStats() {
+  const res = await fetch(`${API}/stats`);
+  const data = await res.json();
+  alert(`Total Students: ${data.total}\nBreakdown: ${JSON.stringify(data.perYear)}`);
+}
+</script>
+
+</body>
+</html>

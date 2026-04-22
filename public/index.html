@@ -9,8 +9,6 @@
 <h1>Student Records</h1>
 
 <button onclick="loadStudents()">Load Students</button>
-<button onclick="getRandom()">Random Student</button>
-<button onclick="getStats()">Show Stats</button>
 
 <br><br>
 
@@ -22,23 +20,30 @@
 <hr>
 
 <h2>Add / Update Student</h2>
+
 <input id="id" placeholder="ID (for update only)" />
 <input id="name" placeholder="Name" />
 <input id="yearLevel" placeholder="Year Level" />
 
+<br><br>
+
 <button onclick="addStudent()">Add</button>
 <button onclick="updateStudent()">Update</button>
 
+<hr>
+
+<h3>Stats</h3>
+<button onclick="getStats()">Show Stats</button>
+<pre id="statsBox">Click "Show Stats"</pre>
+
 <script>
 const API = "/api/students";
-
 
 async function loadStudents() {
   const res = await fetch(API);
   const data = await res.json();
   display(data);
 }
-
 
 function display(data) {
   const list = document.getElementById("list");
@@ -54,7 +59,6 @@ function display(data) {
   });
 }
 
-
 async function addStudent() {
   const name = document.getElementById("name").value;
   const yearLevel = document.getElementById("yearLevel").value;
@@ -67,7 +71,6 @@ async function addStudent() {
 
   loadStudents();
 }
-
 
 async function updateStudent() {
   const id = document.getElementById("id").value;
@@ -83,32 +86,27 @@ async function updateStudent() {
   loadStudents();
 }
 
-
 async function deleteStudent(id) {
   await fetch(`${API}/${id}`, { method: "DELETE" });
   loadStudents();
 }
 
-
 async function searchStudent() {
   const name = document.getElementById("search").value;
+
   const res = await fetch(`${API}/search?name=${name}`);
   const data = await res.json();
+
   display(data);
 }
-
-
-async function getRandom() {
-  const res = await fetch(`${API}/random`);
-  const data = await res.json();
-  display([data]);
-}
-
 
 async function getStats() {
   const res = await fetch(`${API}/stats`);
   const data = await res.json();
-  alert(`Total Students: ${data.total}\nBreakdown: ${JSON.stringify(data.perYear)}`);
+
+  document.getElementById("statsBox").innerText =
+    `Total Students: ${data.total}\nBreakdown:\n` +
+    JSON.stringify(data.perYear, null, 2);
 }
 </script>
 
